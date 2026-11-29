@@ -10,8 +10,14 @@ export function normalizeNumber(raw) {
   return digits ? `${plus}${digits}` : '';
 }
 
-/** True when two phone numbers match either exactly or by their last 10 digits (e.g. 099... vs +9199...). */
+/**
+ * True when two phone numbers match either exactly or by their last 10 digits (e.g. 099... vs +9199...).
+ * Sender IDs with letters (bank and OTP senders such as "AX-HDFCBK") match case-insensitively by substring.
+ */
 export function numbersMatch(a, b) {
+  const sa = String(a ?? '').trim().toLowerCase();
+  const sb = String(b ?? '').trim().toLowerCase();
+  if (/[a-z]/.test(sa) || /[a-z]/.test(sb)) return !!sa && !!sb && (sa.includes(sb) || sb.includes(sa));
   const na = normalizeNumber(a);
   const nb = normalizeNumber(b);
   if (!na || !nb) return false;

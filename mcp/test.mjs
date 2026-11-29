@@ -46,12 +46,15 @@ class FakeWebSocket extends EventTarget {
   }
 }
 
-test('normalizeNumber and numbersMatch handle country codes and punctuation', () => {
-  assert.equal(normalizeNumber('+91 99617-27683'), '+919961727683');
-  assert.equal(numbersMatch('+919961727683', '09961727683'), true);
-  assert.equal(numbersMatch('+919961727683', '99617 27683'), true);
-  assert.equal(numbersMatch('+919961727683', '+919961700000'), false);
-  assert.equal(numbersMatch('', '+919961727683'), false);
+test('normalizeNumber and numbersMatch handle country codes, punctuation and sender IDs', () => {
+  assert.equal(normalizeNumber('+91 55501-00123'), '+915550100123');
+  assert.equal(numbersMatch('+915550100123', '05550100123'), true);
+  assert.equal(numbersMatch('+915550100123', '55501 00123'), true);
+  assert.equal(numbersMatch('+915550100123', '+915550100999'), false);
+  assert.equal(numbersMatch('', '+915550100123'), false);
+  assert.equal(numbersMatch('AX-HDFCBK', 'hdfcbk'), true);
+  assert.equal(numbersMatch('AX-HDFCBK', 'ICICIB'), false);
+  assert.equal(numbersMatch('AX-HDFCBK', '+915550100123'), false);
 });
 
 test('MCP initialize, tools/list, read-only mode, and tool calls work end to end', async () => {
@@ -187,6 +190,13 @@ test('stdio and Streamable HTTP transports handle JSON-RPC and bearer auth', asy
     const body = await auth.json();
     assert.equal(body.id, 2);
     assert.deepEqual(body.result, {});
+
+    const fromBrowser = await fetch(`http://127.0.0.1:${port}/mcp`, {
+      method: 'POST',
+      headers: { 'content-type': 'text/plain', authorization: 'Bearer top-secret', origin: 'https://evil.example' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'ping' }),
+    });
+    assert.equal(fromBrowser.status, 403);
 
     const health = await fetch(`http://127.0.0.1:${port}/health`);
     assert.equal(health.status, 200);

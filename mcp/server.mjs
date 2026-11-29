@@ -63,6 +63,14 @@ export function startHttp(handleMessage, { host = '127.0.0.1', port = 8089, auth
       return;
     }
 
+    // Browsers send Origin; MCP clients do not. Refusing it stops any web page open on this machine from
+    // posting a text/plain request (no CORS preflight) that sends SMS or dials (DNS rebinding included).
+    if (req.headers.origin) {
+      res.writeHead(403, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Browser requests are not allowed' }));
+      return;
+    }
+
     if (authToken) {
       const auth = String(req.headers.authorization ?? '');
       const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
