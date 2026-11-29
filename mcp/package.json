@@ -1,0 +1,17 @@
+{
+  "name": "simbridge-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for simbridge (SMS, calls, contacts over the /v0 WebSocket API)",
+  "type": "module",
+  "bin": {
+    "simbridge-mcp": "./server.mjs"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "license": "MIT"
+}

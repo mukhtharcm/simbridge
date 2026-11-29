@@ -158,6 +158,39 @@ One WebSocket with a token: JSON events and commands, and raw call audio as bina
 16-bit). See [docs/API.md](docs/API.md). [`scripts/client.mjs`](scripts/client.mjs) is a small command-line
 client that can answer, dial, play a sound file and record the caller.
 
+## MCP server
+
+[`mcp/server.mjs`](mcp/server.mjs) exposes the `/v0` API as a zero-dependency Model Context Protocol (MCP)
+server (Node 22+) so AI agents can read texts, wait for incoming OTPs, inspect call history and contacts,
+send SMS, and control calls.
+
+It reads `SIMBRIDGE_URL` and `SIMBRIDGE_TOKEN` from the environment (falling back to `secrets/api.env`),
+and runs over **stdio** by default:
+
+```json
+{
+  "mcpServers": {
+    "simbridge": {
+      "command": "node",
+      "args": ["/path/to/simbridge/mcp/server.mjs"],
+      "env": {
+        "SIMBRIDGE_URL": "wss://sim.example.com",
+        "SIMBRIDGE_TOKEN": "<your-token>"
+      }
+    }
+  }
+}
+```
+
+Pass `--read-only` (or `SIMBRIDGE_READ_ONLY=1`) to expose only read tools (`list_sms_threads`,
+`get_sms_messages`, `wait_for_sms`, `list_calls`, `get_call_status`, `list_contacts`).
+
+To host it over Streamable HTTP (for example, behind Caddy on your tailnet):
+
+```sh
+SIMBRIDGE_MCP_TOKEN=<bearer-token> node mcp/server.mjs --http 127.0.0.1:8089
+```
+
 ## Adding a phone
 
 Call audio needs a profile for the phone's chip in
